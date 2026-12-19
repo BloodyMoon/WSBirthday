@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1026">
+<title>給妳的一份禮物</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=dd6a52016c">
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<!-- 倒數 -->
+<section id="countdown" class="screen hidden">
+  <p id="cdText" class="cd-text"></p>
+  <div class="cd-clock">
+    <div><b id="cdD">0</b><span>天</span></div>
+    <div><b id="cdH">00</b><span>時</span></div>
+    <div><b id="cdM">00</b><span>分</span></div>
+    <div><b id="cdS">00</b><span>秒</span></div>
+  </div>
+</section>
+
+<!-- 密碼鎖 -->
+<section id="gate" class="screen hidden">
+  <div id="gateCard" class="gate-card">
+    <div class="lock">🔒</div>
+    <p id="gateQ"></p>
+    <form id="gateForm" autocomplete="off">
+      <input id="gateInput" type="text" placeholder="輸入答案" autocapitalize="off" spellcheck="false" aria-label="答案">
+      <button id="gateBtn" class="btn" type="submit">打開</button>
+    </form>
+    <p id="gateMsg" class="msg"></p>
+    <p id="gateHint" class="hint hidden"></p>
+  </div>
+</section>
+
+<!-- 載入／開始 -->
+<section id="loading" class="screen hidden">
+  <div id="spinner" class="spinner">🎁</div>
+  <p id="loadText">正在拆開禮物…</p>
+  <button id="startBtn" class="btn big hidden" type="button"></button>
+</section>
+
+<nav id="progress" class="hidden" aria-label="旅程進度"></nav>
+<button id="muteBtn" class="hidden" type="button" aria-label="音樂開關">♪</button>
+<main id="world" class="hidden"></main>
+<audio id="bgm" loop preload="auto"></audio>
+
+<script type="importmap">{"imports":{"./js/crypto.js":"./js/crypto.js?v=38d884d56d","./js/fx.js":"./js/fx.js?v=40f7ce5a6b","./js/games.js":"./js/games.js?v=86061a5b6f"}}</script>
+
+<script type="module" src="js/app.js?v=f20e9fb4ad"></script>
+</body>
+</html>
