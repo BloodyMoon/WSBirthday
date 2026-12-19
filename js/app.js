@@ -489,17 +489,35 @@ function renderSunset(el) {
     zoneBox[z.dataset.s] = [(r.left - br0.left) / br0.width, (r.top - br0.top) / br0.height, (r.right - br0.left) / br0.width, (r.bottom - br0.top) / br0.height];
   }
   const inZone = (s, x, y) => { const b = zoneBox[s]; return b && x > b[0] && x < b[2] && y > b[1] && y < b[3]; };
+  // 下方的文字卡（最後一句＋按鈕）：先填好文字量出實際範圍，照片一開始不要落在它底下（手機上會被擋住、拖不到）
+  el.querySelector('.final').textContent = content.finalLine;
+  el.querySelector('.sign').textContent = '— ' + content.signature;
+  balance(el.querySelector('.final'));
+  balance(el.querySelector('.drag-tip'));
+  const er = el.querySelector('.ending').getBoundingClientRect();
+  const endBox = [er.left - br0.left, er.top - br0.top, er.right - br0.left, er.bottom - br0.top];
+  const Wb = br0.width || innerWidth, Hb = br0.height || innerHeight;
+  const P = Math.min(Wb * 0.3, 190, Hb * 0.22); // 與 CSS .scatter --P 相同
+  // 照片（含相框、旋轉的餘裕）大約佔的範圍；中心點在 (x, y)，CSS 往上偏移 0.6P
+  const underEnding = (x, y) => {
+    const cx = x * Wb, cy = y * Hb, pad = P * 0.15;
+    const r = [cx - P / 2 - pad, cy - P * 0.6 - pad, cx + P / 2 + pad, cy + P * 0.4 + 31 + pad];
+    return r[0] < endBox[2] && r[2] > endBox[0] && r[1] < endBox[3] && r[3] > endBox[1];
+  };
+  // 文字卡上方還放得下的最低位置（給找不到位置時用）
+  const yMax = Math.max(0.2, Math.min(0.8, (endBox[1] - P * 0.4 - 40) / Hb));
   // 隨機散落但彼此盡量分開（best-candidate），依實際螢幕比例計算距離，手機直式也不會排成整齊的列
   const W = innerWidth, H = innerHeight, pts = [];
   for (let k = 0; k < N; k++) {
     let best = null, bd = -1;
-    for (let t = 0; t < 40; t++) {
+    for (let t = 0; t < 60; t++) {
       const x = 0.1 + Math.random() * 0.8, y = 0.12 + Math.random() * 0.68;
+      if (underEnding(x, y)) continue;
       if (game && slides[k].season && inZone(slides[k].season, x, y)) continue;
       const d = pts.length ? Math.min(...pts.map(([px, py]) => Math.hypot((x - px) * W, (y - py) * H))) : 1;
       if (d > bd) { bd = d; best = [x, y]; }
     }
-    pts.push(best || [0.1 + Math.random() * 0.8, 0.12 + Math.random() * 0.68]);
+    pts.push(best || [0.1 + Math.random() * 0.8, 0.12 + Math.random() * (yMax - 0.12)]);
   }
   slides.forEach(({ url, season }, k) => {
     const f = document.createElement('div');
@@ -525,7 +543,8 @@ function renderSunset(el) {
     if (!f) return;
     e.preventDefault();
     f.setPointerCapture(e.pointerId);
-    f.style.zIndex = ++z;
+    // 拖動中的照片浮到文字卡（z-index 9999）上面，拖過去也看得到
+    f.style.zIndex = 10000 + ++z;
     f.classList.add('drag');
     const sx = e.clientX, sy = e.clientY;
     const [ox, oy] = (f.dataset.t || '0,0').split(',').map(Number);
@@ -546,10 +565,6 @@ function renderSunset(el) {
     f.addEventListener('pointercancel', up);
   });
 
-  el.querySelector('.final').textContent = content.finalLine;
-  balance(el.querySelector('.final'));
-  balance(el.querySelector('.drag-tip'));
-  el.querySelector('.sign').textContent = '— ' + content.signature;
   el.querySelector('.again').addEventListener('click', () => { clearState(); location.reload(); });
   el.querySelector('.album-btn')?.addEventListener('click', () => openAlbum());
 

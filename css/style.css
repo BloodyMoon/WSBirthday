@@ -381,6 +381,9 @@ canvas.fog.gone { opacity: 0; pointer-events: none; }
   opacity: 0; animation: fadeIn 1.2s both; animation-play-state: paused;
 }
 .s-sunset.active .ending { animation-play-state: running; }
+/* 文字卡只有按鈕能點；其他地方的觸控穿透到底下的照片（手機上照片被蓋住時也拖得動） */
+.ending { pointer-events: none; }
+.ending button { pointer-events: auto; }
 
 /* 四季浮水印：淡淡的圓圈＋季節圖示與字 */
 .z-spring { --zc: #ff8fb8; }
