@@ -187,6 +187,18 @@ export function showCard({ photos = [], text, label, theme }) {
       pop.querySelector('.pop-text').textContent = text || '';
       if (!text) pop.querySelector('.pop-text').remove();
       else balance(pop.querySelector('.pop-text'));
+      // 螢幕很矮（手機橫向）時整張卡可能比畫面高：照片等比例縮小到放得下，文字不動
+      const room = innerHeight - 32;
+      const over = card.offsetHeight - room;
+      const imgs = [...box.querySelectorAll('img')];
+      if (over > 0 && imgs.length && box.isConnected) {
+        const imgH = box.offsetHeight;
+        const k = Math.max(0.25, (imgH - over) / imgH);
+        for (const im of imgs) {
+          im.style.height = Math.floor(parseFloat(im.style.height) * k) + 'px';
+          im.style.width = Math.floor(parseFloat(im.style.width) * k) + 'px';
+        }
+      }
       requestAnimationFrame(() => requestAnimationFrame(() => pop.classList.add('show')));
       pop.addEventListener('click', () => {
         pop.classList.remove('show');
